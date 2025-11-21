@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Full-Screen Exam Timer</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Roboto', sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    color: #fff;
+    transition: background 0.5s, color 0.5s;
+    background: #000;
+  }
+
+  .timer-block {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    width: 100%;
+    transition: background 0.5s;
+    position: relative;
+  }
+
+  h1 {
+    font-size: 50px;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+  }
+
+  .inputs, .theme-selector, .controls {
+    margin: 10px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .inputs div, .theme-selector div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  label {
+    margin-bottom: 5px;
+    font-weight: bold;
+    font-size: 16px;
+  }
+
+  input[type="text"], input[type="number"], select {
+    padding: 12px;
+    font-size: 20px;
+    width: 100px;
+    border-radius: 10px;
+    border: none;
+    text-align: center;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    backdrop-filter: blur(5px);
+    transition: background 0.3s, color 0.3s;
+  }
+
+  input[type="color"] {
+    padding: 12px;
+    font-size: 20px;
+    width: 100px;
+    border-radius: 10px;
+    border: none;
+    text-align: center;
+    background: #fff;
+    color: #000;
+    transition: background 0.3s, color 0.3s;
+    cursor: pointer;
+  }
+
+  input::placeholder {
+    color: #eee;
+    opacity: 0.8;
+  }
+
+  button {
+    padding: 15px 30px;
+    font-size: 20px;
+    margin: 10px;
+    cursor: pointer;
+    border-radius: 12px;
+    border: none;
+    background: #808080;
+    color: white;
+    font-weight: bold;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    background: #a9a9a9;
+    transform: translateY(-3px);
+  }
+
+  .time-row {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 900px;
+    margin: 20px 0;
+    font-size: 24px;
+    font-weight: bold;
+  }
+
+  .time-display {
+    font-size: 15vw;
+    font-weight: bold;
+    letter-spacing: 5px;
+    text-shadow: 3px 3px 15px rgba(0,0,0,0.5);
+    transition: color 0.3s;
+    margin: 20px 0;
+  }
+
+  #message {
+    font-size: 5vw;
+    font-weight: bold;
+    text-align: center;
+    margin-top: 20px;
+    color: yellow;
+    text-shadow: 2px 2px 8px #000;
+  }
+
+  footer {
+    text-align: center;
+    padding: 10px;
+    font-size: 16px;
+    background: rgba(0,0,0,0.3);
+  }
+
+  .theme-heading {
+    font-weight: bold;
+    font-size: 18px;
+    margin-right: 10px;
+    align-self: center;
+  }
+
+  @media (max-width: 600px) {
+    .time-display { font-size: 25vw; }
+    input[type="text"], input[type="number"], select, input[type="color"] { width: 70px; font-size: 16px; }
+    button { font-size: 16px; padding: 10px 15px; }
+    h1 { font-size: 36px; }
+    .time-row { font-size: 18px; max-width: 100%; padding: 0 10px; }
+    label { font-size: 14px; }
+    #message { font-size: 8vw; }
+    .theme-heading { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="timer-block">
+  <h1>Exam Timer</h1>
+
+  <div class="inputs">
+    <div>
+      <label for="hours">Hours</label>
+      <input type="number" id="hours" min="0" value="0" placeholder="Hrs">
+    </div>
+    <div>
+      <label for="minutes">Minutes</label>
+      <input type="number" id="minutes" min="0" value="30" placeholder="Min">
+    </div>
+    <div>
+      <label for="seconds">Seconds</label>
+      <input type="number" id="seconds" min="0" value="0" placeholder="Sec">
+    </div>
+    <div>
+      <label for="examSubject">Subject</label>
+      <input type="text" id="examSubject" placeholder="Subject">
+    </div>
+  </div>
+
+  <div class="theme-selector">
+    <span class="theme-heading">Change Background Color:</span>
+    <select id="themeSelect">
+      <option value="grey">Grey</option>
+      <option value="blue">Blue</option>
+      <option value="purple">Purple</option>
+      <option value="red">Red</option>
+      <option value="green">Green</option>
+      <option value="custom">Custom</option>
+    </select>
+    <input type="color" id="customColor" value="#000000" style="display:none;">
+  </div>
+
+  <div class="time-row">
+    <div>Current: <span id="currentTime">--:--:--</span></div>
+    <div>Start: <span id="startTime">--:--:--</span></div>
+    <div>End: <span id="endTime">--:--:--</span></div>
+  </div>
+
+  <div class="time-display" id="timeLeft">--:--:--</div>
+  <div id="message">You can do this!!!</div>
+
+  <div class="controls">
+    <button id="startBtn">Start</button>
+    <button id="pauseBtn">Pause</button>
+    <button id="resumeBtn">Resume</button>
+  </div>
+</div>
+
+<footer>By Aziswe Kubeka</footer>
+
+<script>
+let hoursInput = document.getElementById('hours');
+let minutesInput = document.getElementById('minutes');
+let secondsInput = document.getElementById('seconds');
+let examSubjectEl = document.getElementById('examSubject');
+
+let currentTimeEl = document.getElementById('currentTime');
+let startTimeEl = document.getElementById('startTime');
+let endTimeEl = document.getElementById('endTime');
+let timeLeftEl = document.getElementById('timeLeft');
+let messageEl = document.getElementById('message');
+
+let timerInterval, startTime, endTime, pausedTime;
+let messageInterval;
+let messages = ["You can do this!!!","Don't Cheat!!!"];
+let msgIndex = 0;
+
+// Theme selector
+const body = document.body;
+const themeSelect = document.getElementById('themeSelect');
+const customColorInput = document.getElementById('customColor');
+
+themeSelect.addEventListener('change', () => {
+  let value = themeSelect.value;
+  if(value === 'custom'){
+    customColorInput.style.display = 'inline-block';
+    applyTheme(customColorInput.value);
+  } else {
+    customColorInput.style.display = 'none';
+    switch(value){
+      case 'grey': applyThemeGradient('#808080', '#a9a9a9', '#808080'); break;
+      case 'blue': applyThemeGradient('#667eea', '#764ba2', '#4e6ef2'); break;
+      case 'purple': applyThemeGradient('#9b5de5', '#f15bb5', '#f4c4f3'); break;
+      case 'red': applyThemeGradient('#ff4e50', '#f9d423', '#ff6b6b'); break;
+      case 'green': applyThemeGradient('#06d6a0', '#1b9aaa', '#52b69a'); break;
+    }
+  }
+});
+
+customColorInput.addEventListener('input', () => {
+  applyTheme(customColorInput.value);
+});
+
+function applyTheme(color){
+  body.style.background = color;
+
+  let c = color.substring(1);
+  let rgb = parseInt(c,16);
+  let r = (rgb >> 16) & 0xff;
+  let g = (rgb >> 8) & 0xff;
+  let b = (rgb >> 0) & 0xff;
+  let brightness = (r*299 + g*587 + b*114) / 1000;
+  let textColor = (brightness > 150) ? '#000' : '#fff';
+
+  document.querySelectorAll('button').forEach(btn => btn.style.background = color);
+  document.querySelectorAll('input, select').forEach(inp => inp.style.color = textColor);
+  currentTimeEl.style.color = textColor;
+  startTimeEl.style.color = textColor;
+  endTimeEl.style.color = textColor;
+  timeLeftEl.style.color = textColor;
+  messageEl.style.color = textColor === '#000' ? 'black' : 'yellow';
+}
+
+function applyThemeGradient(c1, c2, btnColor){
+  body.style.background = `linear-gradient(135deg, ${c1}, ${c2})`;
+  document.querySelectorAll('button').forEach(btn => btn.style.background = btnColor);
+}
+
+// Timer functions
+function updateCurrentTime() {
+  currentTimeEl.textContent = new Date().toLocaleTimeString();
+}
+
+function updateTimeLeft() {
+  let now = new Date();
+  let diff = endTime - now;
+  if (diff <= 0) {
+    clearInterval(timerInterval);
+    clearInterval(messageInterval);
+    timeLeftEl.textContent = "00:00:00";
+    messageEl.textContent = "You better Pass this Exam!!";
+    return;
+  }
+
+  let h = Math.floor(diff / 1000 / 60 / 60);
+  let m = Math.floor((diff / 1000 / 60) % 60);
+  let s = Math.floor((diff / 1000) % 60);
+  timeLeftEl.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+
+  // Last 10 seconds alert
+  if (diff <= 10000) {
+    messageEl.textContent = "HURRY UP !!!";
+  }
+}
+
+// Cycle motivational messages every 3 seconds
+function startMessageCycle() {
+  messageEl.textContent = messages[msgIndex];
+  messageInterval = setInterval(() => {
+    if(endTime){
+      let remaining = endTime - new Date();
+      if(remaining <= 10000) return; // stop cycling in last 10 seconds
+    }
+    msgIndex = (msgIndex + 1) % messages.length;
+    messageEl.textContent = messages[msgIndex];
+  },3000);
+}
+
+function startTimer() {
+  if (!examSubjectEl.value) {
+    alert("Please enter the exam subject!");
+    return;
+  }
+  let totalSeconds = parseInt(hoursInput.value)*3600 + parseInt(minutesInput.value)*60 + parseInt(secondsInput.value);
+  if (totalSeconds <= 0) {
+    alert("Please set a valid time!");
+    return;
+  }
+
+  startTime = new Date();
+  endTime = new Date(startTime.getTime() + totalSeconds*1000);
+
+  startTimeEl.textContent = startTime.toLocaleTimeString();
+  endTimeEl.textContent = endTime.toLocaleTimeString();
+
+  clearInterval(timerInterval);
+  clearInterval(messageInterval);
+  startMessageCycle();
+
+  timerInterval = setInterval(() => {
+    updateCurrentTime();
+    updateTimeLeft();
+  }, 500);
+}
+
+function pauseTimer() {
+  clearInterval(timerInterval);
+  clearInterval(messageInterval);
+  pausedTime = new Date();
+}
+
+function resumeTimer() {
+  let pauseDuration = new Date() - pausedTime;
+  endTime = new Date(endTime.getTime() + pauseDuration);
+  startMessageCycle();
+  timerInterval = setInterval(() => {
+    updateCurrentTime();
+    updateTimeLeft();
+  }, 500);
+}
+
+document.getElementById('startBtn').addEventListener('click', startTimer);
+document.getElementById('pauseBtn').addEventListener('click', pauseTimer);
+document.getElementById('resumeBtn').addEventListener('click', resumeTimer);
+
+setInterval(updateCurrentTime, 1000);
+</script>
+
+</body>
+</html>
